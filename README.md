@@ -12,14 +12,29 @@ test time.
 
 ## Get the files
 
-The repository contains the implementation and experiment design. From
-**Releases → v1.0.0**, download `RimLift_Results.zip` to recalculate the
-paper, or `RimLift_Weights.zip` to try a trained generator. Both archives
-are independent. You can run the demo without CT, labels or result files.
+Use [RimLift v1.1.0](https://github.com/Hiddenmn/RimLift/releases/tag/v1.1.0).
+Choose the files for your task. All four downloads are in this release.
 
-Check out tag `v1.0.0` or extract its source ZIP. Open a terminal at the
-repository root, where `verify.py` is located. The commands below assume
-that the release archives are in this folder.
+| Download | Contents |
+|---|---|
+| [RimLift_OilTypes.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_OilTypes.zip) | Five oil morphologies on 1,424 sections: film, corner, droplet, column and cluster. |
+| [RimLift_NonOil.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_NonOil.zip) | Exterior, rock and water on those sections. Combine with the oil layer for training. |
+| [RimLift_Results.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_Results.zip) | Pixel counts and other measurements for numerical reproduction. |
+| [RimLift_Weights.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_Weights.zip) | Three generators and three U-Nets for the first training draw on each rock. |
+
+[Annotation guide and credits](ANNOTATIONS.md) · [CT preparation](code/DATA.md)
+· [Checksums](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/SHA256SUMS.txt)
+
+Check out tag `v1.1.0` or extract its source ZIP. Run the commands below
+at the source root. With just the two label archives in `INPUT`, rebuild
+the original eight-class masks and check all 1,424 pixel hashes:
+
+```text
+python use/labels.py --archives INPUT --out DATA
+```
+
+This step needs NumPy and Pillow. For numerical analysis, place only
+`RimLift_Results.zip` in the source root and run:
 
 ```text
 python verify.py
@@ -27,10 +42,11 @@ python -m zipfile -e RimLift_Results.zip .
 python verify.py
 ```
 
-The second check includes the extracted `results/` files. If you have
-both ZIPs, run `python verify.py --companions .` before extraction to
-check the downloaded bytes. No packages are required for these checks.
-Keep measured images and working directories outside the repository.
+The second check includes the extracted `results/` files. To check all
+four ZIPs in one directory before extraction, run
+`python verify.py --companions INPUT`. These checksum checks use the Python
+standard library. Keep measured images and working directories outside
+the repository.
 For the exact Pak inputs see the [preparation notes](code/DATA.md).
 [Pak_sources.md](use/Pak_sources.md) describes the authors’ separate
 working copy, not an image archive in the software release.
@@ -141,6 +157,6 @@ does not segment any test images. See [how to use a new support](EXPERIMENTS.md#
 - [Algorithm](code/graft.py): support-based training and sampling, with [operator](code/contact_path.py), [crop noise](code/fibre.py) and [layouts](code/canvas.py).
 - [Evaluation design](code/recipe.json): planned comparisons and statistics. [robust](robust/) holds the separate descriptive checks.
 
-The implementation and numerical results are separate from third-party CT
-data. Use each dataset under its own terms and credit its creators. No
-third-party dataset or annotation archive is bundled with the code.
+RimLift distributes the annotation layers separately from the source.
+Obtain measured CT volumes from the original providers and credit the
+scan and annotation contributors as described in [NOTICE.md](NOTICE.md).

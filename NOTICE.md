@@ -20,12 +20,11 @@ test case with no measured pixels.
   and [DRP-167, Scanziani, Singh and Blunt](https://doi.org/10.17612/P7HT11),
   available under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/).
   Obtain these volumes from their providers.
-- The eight-class reference masks come from
-  [PoreMorph, release v0.1.0](https://github.com/Hiddenmn/PoreMorph/releases/tag/v0.1.0),
-  [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
-  Use the [authors' citation record](https://github.com/Hiddenmn/PoreMorph/blob/main/CITATION.cff)
-  for attribution. The release scripts read indexed masks. They do not
-  redistribute the archive or assign new morphology types to the images.
+- The [annotation record](ANNOTATIONS.md) credits the original contributors
+  to the shared team annotations and describes their CC BY 4.0 terms.
+  RimLift distributes the five oil types and the remaining materials in
+  separate archives. The layers restore the same eight-class masks used
+  for the experiments. The scan providers did not assign the oil types.
 - The supplied model weights were trained for this study. The software
   dependencies are installed separately and retain their own licences.
   The code implements the methods and experimental adaptations described

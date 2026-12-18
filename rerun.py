@@ -215,8 +215,8 @@ def main():
             with marker.open("x", encoding="utf8") as f:
                 json.dump(info, f, sort_keys=True)
     env = dict(os.environ)
-    if env.get("ROCK_LABEL_ZIP"):
-        env["ROCK_LABEL_ZIP"] = str(Path(env["ROCK_LABEL_ZIP"]).resolve())
+    # Read local masks prepared by use/labels.py even in a legacy shell.
+    env.pop("ROCK_LABEL_ZIP", None)
     for n, row in enumerate(pipeline(a.stage, data, d), 1):
         print(
             f"{n:2d}.", subprocess.list2cmdline(["python", *map(str, row)]), flush=True

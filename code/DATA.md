@@ -19,33 +19,37 @@ The Pak collection lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0
 The corresponding reconstructed and filtered volume records list CC0 1.0.
 See [volume-level credits and preparation](../use/Pak_sources.md).
 DRP-229 and DRP-167 identify [ODC Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/).
-Follow each provider's terms for the database and its contents. The
-authors' eight-class annotations are a separate [CC BY 4.0 release,
-PoreMorph v0.1.0](https://github.com/Hiddenmn/PoreMorph/releases/tag/v0.1.0).
-The original CT data do not come with these five oil-type annotations.
-Cite the scan providers and credit the annotation authors when reusing
-the resources. This software does not grant rights to any of those data.
+Follow each provider's terms for the database and its contents. The original CT datasets do not contain the five oil morphology labels.
+The [RimLift annotation record](../ANNOTATIONS.md) gives the original
+contributors, licence and section list for the shared team annotations.
+The two label downloads contain no CT data.
 
-Only P, B and W supply training sections. `pixels.csv` covers all 400
-possible training sections in each, not just the subset selected in a
-particular run. Evaluation uses 56 sections per core; additional scan
-comparisons use 14 planes apiece. The earlier annotation release's
-train/validation/test metadata are not the partition for this study.
-See `cohort.py` and `supports.csv` for the exact sampling rule and draws.
+Only P, B and W supply training sections. Each contributes a pool of 400
+candidate sections and 56 test sections. The four additional scans
+contribute 14 evaluation sections each. See `cohort.py` and
+`supports.csv` for the exact sampling rule and draws.
 
 ## Labels
 
-Download [PoreMorph_labels_v0.1.0.zip](https://github.com/Hiddenmn/PoreMorph/releases/download/v0.1.0/PoreMorph_labels_v0.1.0.zip)
-(358,509,701 bytes; SHA-256
-`4944b9b19c58e64b61daac01aadadc65f7d7af9be82de422fe72b55b3fd972dc`).
-Set `ROCK_LABEL_ZIP` to the path of this ZIP without extracting it.
-`corpus.py` checks the digest and selects entries by the native scan
-ID and section number. The alternative is to leave this variable unset
-and place 8-bit indexed masks at `DATA/<scan>/<z:04d>_mask.png`.
-Class values are 0 outside, 1 rock, 2 water, 3 film, 4 corner, 5 droplet,
-6 column and 7 cluster. Read palette images as indices, never as RGB
-or luminance. Do not use an offset from a provider's original phase
-segmentation to index the eight-class masks.
+For oil shapes alone, download
+[RimLift_OilTypes.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_OilTypes.zip).
+The PNGs use 0 for any non-oil pixel and retain the five original oil IDs.
+For training, also download
+[RimLift_NonOil.zip](https://github.com/Hiddenmn/RimLift/releases/download/v1.1.0/RimLift_NonOil.zip).
+Place both files in `INPUT`. With NumPy and Pillow installed, run:
+
+```text
+python use/labels.py --archives INPUT --out DATA
+```
+
+The program checks both downloads, pairs files by scan and section, and
+replaces the non-oil layer's 255 values with the corresponding oil IDs.
+It verifies the reconstructed masks against `pixels.csv` and writes each
+to `DATA/<scan>/<z:04d>_mask.png`. Omit `--out` to verify without writing.
+The training IDs are 0 exterior, 1 rock, 2 water, 3 film, 4 corner,
+5 droplet, 6 column and 7 cluster. No archive environment variable is
+needed. Unset `ROCK_LABEL_ZIP` in shells configured for an older release
+before running individual scripts.
 
 ## Preparing the CT pixels
 
@@ -81,26 +85,20 @@ names such as `0124_ct.tif`, add `--pattern "{z:04d}_ct.tif"`.
 **Pak preparation matters.** These are the authors' non-local-means
 filtered 8-bit TIFF exports (Avizo 9), not the raw Figshare array.
 The original names include `WI-Reconstructed0000.filtered123.tif`
-and `Oil-Reconstructed.filtered123.tif`. The older
-[preparation catalogue](https://github.com/Hiddenmn/PoreMorph/blob/main/code/main_raw_preparation.json)
-also specifies these images. If a fresh export differs, use the matching
+and `Oil-Reconstructed.filtered123.tif`. If a fresh export differs, use the matching
 prepared TIFFs in the companion to reproduce Pak exactly. Do not pass
 an unfiltered volume as the prepared scan. The B and W series use
 the unfiltered native integer planes specified above.
 
 ## Checking the pairs
 
-Set `ROCK_LABEL_ZIP` as above (or stage separate masks). For example,
-in Windows PowerShell, with paths relative to the current folder:
+After staging the masks and CT images, run these commands from the source root:
 
-```powershell
-$env:ROCK_LABEL_ZIP = (Resolve-Path "INPUT/PoreMorph_labels_v0.1.0.zip").Path
+```text
 python code/corpus.py --root DATA
 python code/corpus.py --root DATA --manifest code/pixels.csv
 ```
 
-In a POSIX shell set the variable with
-`export ROCK_LABEL_ZIP="$PWD/INPUT/PoreMorph_labels_v0.1.0.zip"`.
 The first check lists missing inputs; the second decodes and hashes
 each pair. Digest order is row-major unsigned CT pixels (two-byte
 values use little endian), followed by row-major one-byte class IDs.

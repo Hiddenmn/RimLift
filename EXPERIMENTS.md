@@ -113,8 +113,9 @@ of intensities within each oil group. No scans or trained networks are needed.
 
 After preparing `DATA`, choose an output directory **outside** `DATA`.
 The directory must also be separate from the included `results`.
-Set `ROCK_LABEL_ZIP` if you use the published ZIP directly. List the
-commands before running them:
+Combine the two [RimLift label layers](ANNOTATIONS.md) with
+`python use/labels.py --archives INPUT --out DATA` if the masks are
+not yet in place. List the commands before running them:
 
 ```text
 python rerun.py full --root DATA --out experiment --dry-run
