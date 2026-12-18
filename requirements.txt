@@ -1,0 +1,6 @@
+# For CUDA training, install the appropriate torch & torchvision wheels
+# first (tested: torch 2.11.0+cu128, torchvision 0.26.0+cu128).
+-r requirements-analysis.txt
+torch==2.11.0
+torchvision==0.26.0
+opencv-python==4.13.0.92

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite this research package when using the code or derived results. Cite the scan and annotation sources separately as described in NOTICE.md."
+title: "RimLift: Contact-aware diffusion augmentation for segmenting oil morphologies in rock micro-CT"
+type: software
+version: "1.0.0"
+authors:
+  - given-names: Qisong
+    family-names: Zhou
+  - given-names: Shu
+    family-names: Zhang
+    orcid: "https://orcid.org/0000-0001-8589-1567"
+  - given-names: Yunwei
+    family-names: Kang
+  - given-names: Biao
+    family-names: Ma
+  - given-names: Xinlan
+    family-names: Gu
+  - given-names: Linhan
+    family-names: Wang
+keywords:
+  - diffusion models
+  - data augmentation
+  - semantic segmentation
+  - rock micro-CT
+  - remaining oil

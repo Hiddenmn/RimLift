@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RimLift · Bentheimer</title>
+<style>
+:root{--ink:#122936;--mid:#425861;--rule:#ccd9da;--a:#006d64;--dark:#01514b;--pale:#e5f3ef;
+--mono:ui-monospace,Consolas,monospace;--font:Inter,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;color:var(--ink);background:#fafcfb;font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:1240px;padding:24px clamp(15px,3.7vw,50px) 38px;margin:auto}
+a{color:var(--a);text-underline-offset:3px}
+header,.row,.spread,.sourcePair,.player,.legend,.tag{display:flex;align-items:center;gap:12px}
+.spread,header{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.brand{font:600 24px/1 Georgia,serif;letter-spacing:-.65px}
+.tag{font:600 12px/1.4 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--a)}
+header small{font-size:13px;color:var(--mid)}
+header .row span+small{padding-left:14px;border-left:1px solid var(--rule)}
+button,select{appearance:none;cursor:pointer;font:600 13px/1.4 var(--font);color:var(--ink);border:1px solid #bdcdcd;background:white;border-radius:6px;padding:7px 13px}
+button:hover,select:hover{background:var(--pale);border-color:var(--a)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.window:focus-visible{outline:3px solid #ef9e41;outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(23px,2.15vw,31px);font-weight:650;letter-spacing:-.02em;line-height:1.3}
+h2{font-size:20px;font-weight:650;line-height:1.4}
+h3{font-size:15px;line-height:1.35;font-weight:660}
+p{color:var(--mid)}
+.heading{margin:22px 0 15px}
+.heading p{max-width:90ch;margin-top:8px}
+.thumbFlow{display:grid;grid-template-columns:4fr auto 8fr;gap:16px;align-items:center;margin:17px 0}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#targets{grid-template-columns:repeat(8,minmax(0,1fr))}
+.thumb canvas{display:block;width:100%;aspect-ratio:1;margin:auto}
+.thumb{border:1px solid transparent;border-radius:7px;padding:4px 1px 3px;text-align:center;min-width:0}
+.thumb.active{outline:1.5px solid var(--a);background:var(--pale);color:var(--a)}
+.thumb .spot{position:relative;width:100%}.spot i{position:absolute;pointer-events:none;border:1px solid #a72046;outline:1px solid #fff9}.thumb span{display:block;font:600 12px/1.6 var(--mono)}
+.arrow{font-size:27px;color:var(--a);font-weight:500}
+.details{display:flex;align-items:center;gap:9px 24px;flex-wrap:wrap;border-radius:0 5px 5px 0;border-left:3px solid var(--a);padding:10px 12px;background:var(--pale);font-size:13.5px;color:var(--dark)}
+.details b{font-variant-numeric:tabular-nums}
+#summary{flex:1;min-width:200px}
+.sub{margin:24px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sub p{margin-top:3px;font-size:13px}
+.player{gap:8px;background:white;border:1px solid var(--rule);border-radius:8px;padding:6px;max-width:100%}
+.player button{font-size:15px;line-height:1;padding:8px 10px}
+#play{background:var(--a);color:white;border-color:var(--a);min-width:78px;font-size:14px}
+#play:hover{background:var(--dark)}
+input[type=range]{accent-color:var(--a);cursor:pointer;width:clamp(105px,15vw,235px);min-width:55px}
+output{font:600 14px/1 var(--mono);color:var(--dark);padding:0 6px;white-space:nowrap}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(214px,22%);gap:20px;align-items:start}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pair{text-align:center;position:relative}
+.pair h3{margin:1px 0 9px}
+.pair:last-child h3{color:var(--a)}
+.window{position:relative;cursor:crosshair;aspect-ratio:1;touch-action:pan-y;min-width:0}
+.window+.window{margin-top:6px}
+.window canvas,.sourcePair canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.window{outline:1px solid #071e291a}
+.mark{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border:1.5px solid white;border-radius:50%;box-shadow:0 0 0 1px #132632, inset 0 0 0 1px #132632;pointer-events:none}
+.reading{font:600 13px/1.5 var(--mono);margin:7px 0 0}
+.name{font-size:13px;color:var(--mid);line-height:1.35}
+.legend{margin:15px 0 8px;gap:8px 16px;flex-wrap:wrap;font-size:13px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{height:12px;width:12px;display:block;border:1px solid #13273636;border-radius:2px}
+.legend i.blank{border:1px dashed #728286}
+#explain{font-size:14px;line-height:1.6}
+aside{border-left:1px solid var(--rule);padding-left:20px}
+aside h3{margin:0 0 10px}
+select{padding-right:25px;width:100%;background:white;font-weight:500}
+.sel{position:relative}
+.sel:after{content:'▾';position:absolute;pointer-events:none;right:12px;top:5px}
+.sourcePair{justify-content:center;gap:7px;align-items:start;margin:14px 0}
+.sourcePair figure{flex:1;max-width:108px}
+.sourcePair canvas{aspect-ratio:1;background:#edf2f3}
+.sourcePair .arrow{line-height:1;margin-top:14%;font-size:22px}
+.sourcePair figcaption{text-align:center;font-size:12px;margin-top:4px;color:var(--mid)}
+#profile{font-size:13px;min-height:3.2em;margin-bottom:11px}
+#position{font:600 13px/1.45 var(--mono)}
+#sensor{font-size:13px;margin:7px 0}
+hr{border:none;border-top:1px solid var(--rule);margin:16px 0}
+#track{width:100%;aspect-ratio:2.28;margin:0;display:block}
+#plotlab{font-size:12px;color:var(--mid);line-height:1.4}
+.conclude{margin-top:24px;padding:16px 0;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:27px}
+.conclude p{margin-top:6px;line-height:1.6;font-size:14px}
+footer{padding-top:13px;margin-top:6px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--mid)}
+summary{cursor:pointer;color:var(--mid);font-weight:600}
+details p{margin-top:6px}
+#meta{overflow-wrap:anywhere;font-family:var(--mono);font-size:11px}
+@media(max-width:940px){
+ .scene{display:block}aside{padding:15px 0 0;border-left:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:15px}
+ aside hr{display:none}#track{max-width:270px}.thumbFlow{gap:5px}.strip{gap:1px}.details{gap:10px}.conclude{gap:18px}
+}
+@media(max-width:690px){
+ body{font-size:14px}main{padding-top:16px}
+ header small{display:none}.tag{font-size:11px}header .row{gap:8px}
+ h2{font-size:18px}.sub{margin-top:18px;gap:10px}
+ .thumbFlow{grid-template-columns:1fr;gap:10px;margin:12px 0}.thumbFlow .arrow{display:none}
+ #hosts{width:70%;margin:auto}#targets{gap:0}
+ .thumb span{font-size:10px}.thumb{padding:3px 0}
+ .details{font-size:13px}.four{gap:14px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player{width:100%;gap:5px;padding:5px}input[type=range]{flex:1}#play{min-width:66px}
+ aside{gap:12px}aside h3{font-size:14px}.sourcePair{gap:3px}.sourcePair .arrow{font-size:15px}
+ select{padding-left:6px;font-size:12px}.legend{gap:5px 10px}.conclude{grid-template-columns:1fr;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row"><span class="brand">RimLift</span><small>Bentheimer &nbsp;·&nbsp; 3.45 μm/px</small></div>
+  <div class="row"><span class="tag">B004_000</span><button id="lang" type="button">English</button></div>
+</header>
+<noscript>This local viewer needs JavaScript.</noscript>
+<div class="heading">
+<h1 data-en="Four labelled sections, eight new layouts">四张标注切片，八种新布局</h1>
+<p data-en="Each original section serves twice as a host. Teal marks oil. Red squares locate the example below. RimLift draws a new CT image and fills the unknown rock and water around the relocated profiles.">每张实测切片作为底图用两次。青色表示油区，红框标出下方视野。油区移位后，扩散模型重画局部 CT，并补出周围的岩石和水。</p>
+</div>
+<div class="thumbFlow">
+<div class="strip" id="hosts"></div><div class="arrow">→</div><div class="strip" id="targets"></div>
+</div>
+<div class="details">
+<strong data-en="Layout 01" id="lay">布局 01</strong>
+<span id="summary"></span>
+</div>
+<section class="sub">
+<div>
+<h2 data-en="The same field at each step">对照同一块区域</h2>
+<p id="dims"></p>
+</div>
+<div class="player">
+<button type="button" id="play"></button>
+<button type="button" id="prev">−</button>
+<input id="step" type="range" min="0" max="20" step="1" value="20">
+<button type="button" id="next">+</button>
+<output id="counter" for="step">20 / 20</output>
+</div>
+</section>
+<div class="scene">
+<section>
+<div class="four" id="views"></div>
+<div class="legend" id="legend"></div>
+<p id="explain" aria-live="polite"></p>
+</section>
+<aside>
+<div>
+<h3 data-en="Trace an oil profile">追溯一块油区</h3>
+<div class="sel"><select id="profiles"></select></div>
+<div class="sourcePair">
+<figure><canvas width="144" height="144" id="orig"></canvas><figcaption id="source"></figcaption></figure>
+<span class="arrow">→</span>
+<figure><canvas width="144" height="144" id="moved"></canvas><figcaption data-en="Placement">放置后</figcaption></figure>
+</div>
+<p id="profile"></p>
+</div>
+<hr>
+<div>
+<h3 data-en="Intensity at the marker">光标处的灰度</h3>
+<output id="position"></output>
+<canvas id="track" width="540" height="237"></canvas>
+<div id="plotlab" data-en="RimLift CT · steps 0–20 · scaled units">扩散 CT · 第 0–20 步 · 标准化灰度</div>
+<p id="sensor" data-en="Select any image pixel or use arrow keys. Both rows follow the same position.">点击图中任一点或用方向键移动。上下两行始终对齐。</p>
+</div>
+</aside>
+</div>
+<div class="conclude">
+<div><h3 data-en="What moves">移动什么</h3><p data-en="An intact 2D oil profile and the rock or water labels touching it move together. Its original oil type stays with the outline.">一起移动的是完整的二维油区和紧贴轮廓的一圈岩石或水标签。油型沿用原标注。</p></div>
+<div><h3 data-en="What changes">重画什么</h3><p data-en="The denoiser sees a single oil class. It updates CT and a water distance field. The correction fixes the oil mean of each connected band and preserves predicted differences inside it.">扩散网络只看一类油，更新灰度和水相距离场。每一步都把油区的平均灰度调回给定值。相邻的油区若共用一条带，就一起平移灰度，保留带内预测的明暗差。</p></div>
+<div><h3 data-en="What trains the U-Net">如何训练分割器</h3><p data-en="The four measured pairs remain. Each update uses three measured and three auxiliary crops. The trained U-Net receives only measured CT at test time.">原来的四张图和标注都保留。每次训练取三个实测裁块和三个增强裁块。测试时，U-Net 只看实测 CT。</p></div>
+</div>
+<footer>
+<details>
+<summary data-en="Source data, scales and reproduction">数据出处、显示尺度与复现信息</summary>
+<p data-en="Local viewer. The CT arrays and masks below are derived from the cited resources. Keep this page with the source data.">本地演示。页面包含根据下列数据截取、归一化或重新排列的切片及标注，请与原始数据一同保存。</p>
+<p>CT: S. Jackson, Q. Lin &amp; S. Krevor, <a href="https://doi.org/10.17612/KT0B-SZ28" rel="noreferrer">DRP-229</a>, Core 1 ROI, imbibition, <a href="https://opendatacommons.org/licenses/by/1-0/" rel="noreferrer">ODC-By 1.0</a>.
+Masks: Q. Zhou, S. Zhang, X. Zeng, B. Ma, Y. Wang, L. Pu &amp; Z. Guo, <a href="https://github.com/Hiddenmn/PoreMorph/releases/tag/v0.1.0" rel="noreferrer">PoreMorph v0.1.0</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">CC BY 4.0</a>.</p>
+<p id="scale"></p>
+<p id="meta"></p>
+</details>
+</footer>
+</main>
+<script id="data" type="application/json">__EXPERIMENT__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const doc=document;
+const record=JSON.parse($('data').textContent);
+const {d,bounds,rows}=record,N=d*d;
+function decode(s,fp=false) {
+  const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  if(!fp)return u;
+  const dv=new DataView(u.buffer);
+  return Float32Array.from({length:u.length/4},(_,i)=>dv.getFloat32(i*4,true));
+}
+const stacks=['host','anchor','copy','frames'].map(k=>decode(record[k],true));
+const maps=['label','condition','copy_y','materials'].map(k=>decode(record[k]));
+const classes=decode(record.owner);
+const rgb=s=>s.slice(1).match(/../g).map(p=>parseInt(p,16));
+const palette=record.palette.map(rgb),condition=palette.slice(0,3).concat([rgb(record.oil),[255,255,255]]);
+const labels=[['外部','岩石','水','油膜','角隅油','油滴','柱状油','簇状油','油（合并）','待填充'],
+              ['Exterior','Rock','Water','Film','Corner','Droplet','Column','Cluster','Oil','Unassigned']];
+const titles=[['实测底图','扩散条件','直接复制','RimLift'],['Measured host','Condition','Direct copy','RimLift']];
+let en=0,idx=rows.findIndex(a=>a.label===5 && a.visible===a.size), pos=0,timer=0;
+const msg=(cn,eng)=>en?eng:cn;
+const num=x=>x.toLocaleString('en-US');
+const step=()=>Number($('step').value);
+const pad=x=>String(x).padStart(2,'0');
+const write=(id,s)=>$(id).textContent=s;
+const attrs=(el,s)=>{ el.setAttribute('aria-label',s);el.title=s; };
+const next=(kind,parent,cls)=>{
+  const a=doc.createElement(kind);
+  if(cls)a.className=cls;
+  parent.appendChild(a);return a;
+};
+function paint(c,w,h,get) {
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{alpha:false}),p=ctx.createImageData(w,h);
+  for(let i=0;i<w*h;i++){
+    const v=get(i);
+    p.data[i*4]=v[0];p.data[i*4+1]=v[1];p.data[i*4+2]=v[2];p.data[i*4+3]=255;
+  }
+  ctx.putImageData(p,0,0);
+}
+function mini(t,k,side){
+  const card=next('div',$(side),'thumb'+(k===0?' active':''));
+  const spot=next('div',card,'spot'), c=next('canvas',spot),v=decode(t.field);
+  if(k===0) {
+    const focus=next('i',spot),[H,W]=record.imageSize;
+    Object.assign(focus.style,{left:record.x*100/W+'%',top:record.y*100/H+'%',width:record.d*100/W+'%',height:record.d*100/H+'%'});
+  }
+  paint(c,t.w,t.h,i=>{
+    const f=v[2*i]/255, a=v[2*i+1]/255, r=1-f-a;
+    return [239*f+222*r+0*a,246*f+227*r+116*a,244*f+229*r+107*a];
+  });
+  const name=t.section||pad(k+1);
+  next('span',card).textContent=name;
+  const desc=(t.section?t.section:msg('底图 ','Host ')+t.host)+' · '+num(t.oil)+msg(' 个油区像素',' oil pixels');
+  attrs(card,desc);attrs(c,desc);
+}
+const cards=[];
+for(let k=0;k<4;k++){
+  const panel=next('div',$('views'),'pair'), title=next('h3',panel);
+  const windows=[0,1].map(r=>{
+    const box=next('div',panel,'window'),c=next('canvas',box), mark=next('span',box,'mark');
+    box.tabIndex=0;
+    box.addEventListener('pointerdown',ev=>{
+      const b=box.getBoundingClientRect(),clip=a=>Math.min(d-1,Math.max(0,Math.floor(a*d)));
+      setPos(clip((ev.clientY-b.top)/b.height)*d+clip((ev.clientX-b.left)/b.width));
+    });
+    box.addEventListener('keydown',ev=>{
+      const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-d,ArrowDown:d}[ev.key];
+      if(!delta)return;
+      ev.preventDefault();
+      if((delta===1&&pos%d===d-1)||(delta===-1&&pos%d===0))return;
+      setPos(Math.min(N-1,Math.max(0,pos+delta)));
+    });
+    return {box,c,mark};
+  });
+  const value=next('div',panel,'reading'),label=next('div',panel,'name');
+  cards.push({title,windows,value,label});
+}
+function render(k) {
+  const c=cards[k],offset=k===3?step()*N:0, a=stacks[k], b=maps[k], [lo,hi]=bounds;
+  paint(c.windows[0].c,d,d,i=>{
+    let L=255*(a[offset+i]-lo)/(hi-lo);
+    return [L,L,L];
+  });
+  const colors=k===1||(k===3&&step()<20)?condition:palette;
+  paint(c.windows[1].c,d,d,i=>colors[b[offset+i]]);
+}
+function graph(){
+  const g=$('track'),c=g.getContext('2d');
+  const a=Array.from({length:21},(_,i)=>stacks[3][i*N+pos]);
+  const min=Math.min(...a),max=Math.max(...a),mid=(min+max)/2,span=Math.max(.2,max-min)*1.09;
+  const l=mid-span/2,h=mid+span/2,p=i=>131+i*19.5,y=v=>30+178*(h-v)/span;
+  c.clearRect(0,0,g.width,g.height);
+  c.font="28px Consolas,monospace";c.textAlign='right';c.textBaseline='middle';
+  for(let v of [h,mid,l]) {
+    c.beginPath();c.strokeStyle='#cbd8d7';c.lineWidth=2;c.moveTo(p(0),y(v));c.lineTo(p(20),y(v));c.stroke();
+    c.fillStyle='#435862';c.fillText(v.toFixed(2),110,y(v));
+  }
+  const m=step();
+  c.beginPath();c.strokeStyle='#86ada6';c.lineWidth=2;c.moveTo(p(m),y(l));c.lineTo(p(m),y(h));c.stroke();
+  c.beginPath();c.strokeStyle='#006d64';c.lineWidth=4;c.lineJoin='round';
+  for(let i=0;i<21;i++)c.lineTo(p(i),y(a[i])); c.stroke();
+  c.beginPath();c.arc(p(m),y(a[m]),9,0,2*Math.PI);c.fillStyle='#006d64';c.fill();
+  c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();
+}
+function inspect(){
+  const x=pos%d,y=Math.floor(pos/d);
+  write('position','x '+(x+record.x)+'   y '+(y+record.y));
+  cards.forEach((p,k)=>{
+    const j=(k===3?step()*N:0)+pos,v=stacks[k][j],z=maps[k][j];
+    const kind=(k===1||k===3&&step()<20)&&z>=3?z+5:z;
+    p.value.textContent=v.toFixed(3);
+    p.label.textContent=labels[en][kind];
+    p.windows.forEach(({box,mark},r)=>{
+      mark.style.left=100*(x+.5)/d+'%';mark.style.top=100*(y+.5)/d+'%';
+      attrs(box,p.title.textContent+' · '+(r?p.label.textContent:p.value.textContent)+' · '+$('position').textContent);
+    });
+  });
+  graph();
+}
+function portrait(id,y,h,w){
+  const data=decode(y);
+  const s=144,scale=Math.min((s-12)/Math.max(h,w),Math.max(1,Math.floor((s-12)/Math.max(h,w))));
+  const left=Math.floor((s-w*scale)/2),top=Math.floor((s-h*scale)/2);
+  paint($(id),s,s,i=>{
+    let x=Math.floor((i%s-left)/scale),y=Math.floor((Math.floor(i/s)-top)/scale);
+    const k=(x<0||y<0||x>=w||y>=h)?0:data[x+y*w];
+    return k===0?[237,242,243]:palette[k];
+  });
+}
+function detail(){
+  $('profiles').value=String(idx);
+  const r=rows[idx];
+  portrait('orig',r.orig,r.h0,r.w0);
+  portrait('moved',r.moved,r.h,r.w);
+  write('source',r.src);
+  const L=labels[en][r.label];
+  write('profile',msg(L+'来自切片 '+r.src+'，完整面积 '+num(r.size)+' 像素。'+(r.size===r.visible?'整个轮廓都在视野内。':'窗口内有 '+num(r.visible)+' 像素。'),
+  L+' from section '+r.src.slice(2)+'. The profile covers '+num(r.size)+' pixels; '+(r.size===r.visible?'all':num(r.visible))+' lie in the window.'));
+}
+function setPos(i){
+  pos=i;
+  if(classes[i]){idx=classes[i]-1;detail();}
+  else{detail();write('profile',msg('光标在新油区以外。上方保留上次选中的油区，可从列表切换。','Outside the relocated oil. The inset retains the last selection.'));}
+  inspect();
+}
+function choose(n){idx=n;const [x,y]=rows[n].where;setPos(y*d+x);}
+function playbar(){
+  const k=step();
+  write('play',timer?msg('暂停','Pause'):k===20?msg('回放','Replay'):msg('播放','Play'));
+  write('counter',pad(k)+' / 20');
+  write('explain',k===20?
+    msg('第 20 步：把五种油型标签放回轮廓内。直接复制与 RimLift 的油区形状、位置和类型逐像素一致，灰度及周围的岩石与水可以不同。','Step 20: restore the five oil types. Copy and RimLift have identical oil pixels and types. CT and the surrounding rock or water can differ.'):
+    (k===0?msg('第 0 步：在给定的灰度场上加入受约束的噪声。白色位置由模型判断是岩石还是水。','Step 0: constrained noise plus the supplied CT levels. White sites in the condition are open to rock or water.'):
+    msg('中间状态：上行是加回给定灰度场的 CT，下行用当前距离场的正负显示水和岩石。藏青色是油，五种油型尚未还原。','Intermediate state. The top row adds the supplied level field to the CT residual. The sign of the distance channel gives the current water and rock split below. Oil is navy.')));
+  cards[3].title.textContent='RimLift · '+pad(k);
+  render(3);inspect();
+}
+function stop(){if(timer)clearInterval(timer);timer=0;}
+function advance(i){$('step').value=i;if(step()===20)stop();playbar();}
+function language(){
+  doc.documentElement.lang=en?'en':'zh-CN';
+  doc.querySelectorAll('[data-en]').forEach(el=>{el.dataset.cn??=el.textContent;el.textContent=en?el.dataset.en:el.dataset.cn;});
+  write('lang',msg('English','中文'));
+  ['hosts','targets','profiles','legend'].forEach(id=>{ $(id).replaceChildren(); });
+  record.measured.forEach((t,k)=>mini(t,k,'hosts'));
+  record.layouts.forEach((t,k)=>mini(t,k,'targets'));
+  const l=record.layouts[0];
+  write('summary',msg('四张切片共提供 '+record.count+' 个合格轮廓。第一个布局用其中 '+l.unique+' 个，重复放置共 '+l.n+' 次，底图是 '+l.host+'。',record.count+' eligible profiles across four sections. The first layout uses '+l.unique+' of them for '+l.n+' placements on '+l.host+'.'));
+  write('dims',msg('上排为灰度，下排为标签或约束。','CT above; labels or conditions below. ')+record.d+' × '+record.d+' px · '+(record.d*record.spacing).toFixed(1)+' μm');
+  const names=labels[en];
+  rows.forEach((a,i)=>{const o=next('option',$('profiles'));o.value=i;o.textContent=pad(i+1)+' · '+names[a.label]+' · '+a.src+' · '+num(a.size)+' px';});
+  attrs($('profiles'),msg('选择视野内的油区','Select a profile in this field'));
+  ['prev','step','next'].forEach((id,i)=>attrs($(id),msg(['上一步','已完成的扩散步数','下一步'][i],['Previous step','Completed reverse steps','Next step'][i])));
+  cards.forEach((c,i)=>{c.title.textContent=titles[en][i];});
+  for(let i=1;i<names.length;i++){
+    const z=next('span',$('legend')),color=next('i',z);
+    color.style.background=i===8?record.oil:i===9?'white':record.palette[i];
+    if(i===9)color.className='blank';
+    z.append(names[i]);
+  }
+  const range=record.bounds.map(x=>x.toFixed(3)).join(', ');
+  const peak=Math.max(...record.mean).toExponential(2);
+  write('scale',msg('视窗与论文图 1 相同。坐标从 0 开始。缩略图以 8 × 8 格内油像素占比着色。四列灰度共用显示窗 ['+range+']，数值为未经显示截断的标准化灰度。第二列上图为给定灰度场。全图各连通带的油均值在 21 个状态中的最大绝对残差为 '+peak+'。','Same crop as Fig. 1. Coordinates start at zero. Thumbnails show the oil fraction in each 8 × 8 block. All four intensity panels use the display window ['+range+']. Readings give the scaled intensities before display clipping. The upper condition panel shows the CT level field. Over all 21 states the maximum absolute oil-mean residual across full-section bands was '+peak+'.'));
+  write('meta','B004_000/u/graft · panel 0 · SHA-256 '+record.view);
+  setPos(pos);playbar();
+}
+$('step').oninput=()=>{stop();playbar();};
+$('prev').onclick=()=>{stop();advance(step()-1);};
+$('next').onclick=()=>{stop();advance(step()+1);};
+$('play').onclick=()=>{
+  if(timer){stop();playbar();return;}
+  if(step()===20)advance(0);
+  timer=setInterval(()=>advance(step()+1),320);playbar();
+};
+$('profiles').onchange=()=>choose(Number($('profiles').value));
+$('lang').onclick=()=>{en=1-en;language();};
+for(let i=0;i<3;i++)render(i);
+if(idx<0)idx=0;
+pos=rows[idx].where[1]*d+rows[idx].where[0];
+language();
+</script>
+</body>
+</html>

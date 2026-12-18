@@ -1,0 +1,17 @@
+/results/
+/weights/
+/.venv/
+/check/
+/DATA/
+/toy/
+/gallery/
+__pycache__/
+*.py[cod]
+*.zip
+*.npz
+*.pt
+*.pth
+*.raw
+*.tif
+*.tiff
+.DS_Store

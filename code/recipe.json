@@ -1,0 +1,496 @@
+{
+  "use": "study",
+  "deterministic": true,
+  "readers": {
+    "u": {
+      "arch": "unet",
+      "steps": 900
+    },
+    "mobile": {
+      "arch": "lr",
+      "steps": 900
+    },
+    "native": {
+      "arch": "unet",
+      "steps": 900,
+      "shrink": 1
+    },
+    "res": {
+      "arch": "resbn",
+      "steps": 900
+    },
+    "long": {
+      "arch": "unet",
+      "steps": 2000
+    },
+    "fade": {
+      "arch": "unet",
+      "steps": 900,
+      "mixing": "fade"
+    }
+  },
+  "supply": {
+    "naux": 8,
+    "load": 2,
+    "joint_steps": 1500,
+    "joint_reverse": 20,
+    "guide_steps": 1500,
+    "guide_reverse": 20,
+    "power": 0.5
+  },
+  "main": {
+    "method": "graft",
+    "labels": 4,
+    "reader": "u",
+    "blocks": 60,
+    "contrast": "mean over the three source-specific fits in each block, on the same scan",
+    "target": "oil5",
+    "alpha": 0.05,
+    "adjustment": "two-sided, Holm over five contrasts",
+    "bootstrap": 50000,
+    "seed": 271828,
+    "name": "RimLift",
+    "estimand": "mean paired change in pooled five-type mIoU in percentage points over supports and initializations, with the observed specimens and test stacks held fixed",
+    "dose": 2,
+    "inference": "paired t test and pointwise t interval; paired block percentile interval and exact two-sided sign test as sensitivity checks"
+  },
+  "groups": [
+    {
+      "tag": "transfer",
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "d4",
+        "fixed",
+        "layout",
+        "wide",
+        "redraw",
+        "graft"
+      ],
+      "stop": 12,
+      "cross": true,
+      "stage": 12,
+      "save": 1,
+      "example": 1
+    },
+    {
+      "tag": "primary",
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "d4",
+        "fixed",
+        "layout",
+        "wide",
+        "redraw",
+        "graft"
+      ],
+      "stop": 60,
+      "start": 12
+    },
+    {
+      "tag": "generators",
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "graft_mean",
+        "graft_orth",
+        "graft_oil",
+        "graft_free",
+        "graft_pixel",
+        "graft_static",
+        "fiber",
+        "graft_all",
+        "graft_drift",
+        "graft_post"
+      ],
+      "stop": 16,
+      "example": 1,
+      "save": 1
+    },
+    {
+      "tag": "alternatives",
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "strong",
+        "balance",
+        "medaug",
+        "cutmix",
+        "classmix",
+        "paste",
+        "seal",
+        "additive",
+        "attenuate",
+        "epsilon",
+        "bits",
+        "sequence",
+        "material",
+        "material_placed",
+        "screen",
+        "blur"
+      ],
+      "stop": 10,
+      "example": 1
+    },
+    {
+      "tag": "sensitivity",
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "layout_x1",
+        "graft_x1",
+        "layout_b0",
+        "graft_b0",
+        "graft_crop",
+        "graft_w4",
+        "graft_w16"
+      ],
+      "stop": 8
+    },
+    {
+      "tag": "budgets",
+      "n": [
+        1,
+        2,
+        8,
+        16
+      ],
+      "readers": [
+        "u"
+      ],
+      "arms": [
+        "d4",
+        "layout",
+        "graft"
+      ],
+      "stop": 8
+    },
+    {
+      "tag": "readers",
+      "n": [
+        4
+      ],
+      "readers": [
+        "native",
+        "long",
+        "res",
+        "mobile"
+      ],
+      "arms": [
+        "d4",
+        "layout",
+        "graft"
+      ],
+      "stop": 8,
+      "save": 1,
+      "keep": [
+        "graft"
+      ]
+    },
+    {
+      "tag": "dose",
+      "arms": [
+        "layout_x4",
+        "wide_x4",
+        "redraw_x4",
+        "graft_x4"
+      ],
+      "stop": 12,
+      "n": [
+        4
+      ],
+      "readers": [
+        "u"
+      ],
+      "example": 1
+    },
+    {
+      "tag": "schedule",
+      "n": [
+        4
+      ],
+      "readers": [
+        "fade"
+      ],
+      "arms": [
+        "layout",
+        "graft"
+      ],
+      "stop": 8
+    }
+  ],
+  "families": [
+    {
+      "name": "typing",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "oil5",
+      "contrasts": [
+        "d4",
+        "fixed",
+        "layout",
+        "wide",
+        "redraw"
+      ],
+      "blocks": 60,
+      "change": 1
+    },
+    {
+      "name": "oil",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "oil",
+      "contrasts": [
+        "d4",
+        "layout",
+        "wide",
+        "redraw",
+        "fixed"
+      ],
+      "blocks": 60,
+      "change": 1
+    },
+    {
+      "name": "mechanisms",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "oil5",
+      "contrasts": [
+        "graft_mean",
+        "graft_orth",
+        "graft_oil",
+        "graft_free",
+        "graft_pixel",
+        "graft_static",
+        "fiber",
+        "graft_all",
+        "graft_drift",
+        "graft_post"
+      ],
+      "blocks": 16,
+      "change": 1
+    },
+    {
+      "name": "alternatives",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "oil5",
+      "contrasts": [
+        "strong",
+        "balance",
+        "medaug",
+        "cutmix",
+        "classmix",
+        "paste",
+        "seal",
+        "additive",
+        "attenuate",
+        "epsilon",
+        "bits",
+        "sequence",
+        "material",
+        "material_placed",
+        "screen",
+        "blur"
+      ],
+      "blocks": 10,
+      "change": 1
+    },
+    {
+      "name": "join",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "join",
+      "contrasts": [
+        "layout",
+        "wide",
+        "redraw"
+      ],
+      "blocks": 60,
+      "change": -1
+    },
+    {
+      "name": "profiles",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "f1_macro",
+      "contrasts": [
+        "d4",
+        "layout",
+        "wide",
+        "redraw",
+        "fixed"
+      ],
+      "blocks": 60,
+      "change": 1
+    },
+    {
+      "name": "stress",
+      "method": "graft_x4",
+      "n": 4,
+      "reader": "u",
+      "metric": "oil5",
+      "contrasts": [
+        "layout_x4",
+        "wide_x4",
+        "redraw_x4"
+      ],
+      "blocks": 12,
+      "change": 1
+    },
+    {
+      "name": "outer",
+      "method": "graft",
+      "n": 4,
+      "reader": "u",
+      "metric": "outer",
+      "contrasts": [
+        "layout",
+        "wide",
+        "redraw"
+      ],
+      "blocks": 60,
+      "change": -1
+    }
+  ],
+  "secondary": {
+    "description": "Separate two-sided Holm families. Only typing is primary. Improved oil location and profile typing are distinct questions. Positive differences favour the proposed method for high-is-better outcomes. For discrepancies report raw differences or explicitly reverse the sign.",
+    "mechanisms": "One joint Holm family of diagnostic contrasts. Each reduces a specific observable discrepancy. No rank inference across previously unseen specimens.",
+    "diagnostic": [
+      {
+        "method": "graft",
+        "arm": "graft_free",
+        "metric": "gray",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "mean grey value distribution by oil type"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_orth",
+        "metric": "kink",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "curvature across the join"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_pixel",
+        "metric": "kink",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "curvature across the join"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_drift",
+        "metric": "tube_mae",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "error of the band observation"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_mean",
+        "metric": "outer",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "increment discrepancy at steps 3 to 8"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_all",
+        "metric": "faces_tv",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "local phase triples at the join"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_oil",
+        "metric": "faces_tv",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "local phase triples at the join"
+      },
+      {
+        "method": "graft",
+        "arm": "fiber",
+        "metric": "rho_mae",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "fluid indicator two-point correlations"
+      },
+      {
+        "method": "graft",
+        "arm": "wide",
+        "metric": "distal",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "increments at steps 9 through 16"
+      },
+      {
+        "method": "graft",
+        "arm": "graft_post",
+        "metric": "outer",
+        "n": 4,
+        "reader": "u",
+        "blocks": 16,
+        "change": -1,
+        "reason": "increment discrepancy at steps 3 to 8 after matching the same means"
+      }
+    ],
+    "further": "Other outcomes and experiments are descriptive. Show all oil types, both transfer tests, disagreement partition, support sizes, alternative readers and optimization lengths. Fixed screen, number of reverse steps, context size, load and sampling power across specimens. Loading refers to desired foreground in each panel relative to its host; measure the realized amounts.",
+    "example": "Training images and predictions come from the first 4-section block. Use a deterministic selection rule and report crop coordinates. The remaining draws are summarized without selecting a best checkpoint.",
+    "design": "Primary: identical oil templates in eight panels for layout, wide, redraw and graft, invariant oil labels and exposure by update. Fixed: eight CTs from observed masks. D4: all slots measured. Report paired differences Δ=RimLift minus comparator. Bootstrap resamples complete blocks. No best-checkpoint selection.",
+    "frozen": "Transfer with both segmentation weights and scaling unchanged. Compare test stacks by ordered source/target pair in draws 0–11 without refitting any part.",
+    "budgets": "Source-local only. Within draw, nested training samples of one, two, four, eight, sixteen sections from 120–519 inclusive. Compare matched draws 0–7.",
+    "models": "Primary U-Net at half resolution with 900 updates; same learner for 2000 updates or with fading allocation, native grid, residual U-Net and MobileNetV3 with LR-ASPP. Use the 900-update architecture and fixed loss otherwise.",
+    "summary": "Present all 7 test scan IDs. Pixel and component counts pool across sampled depths before forming ratios. Equal weights across P,B,W for primary comparisons. Distributions describe repeated random training choices conditional on the same scans, not geological sampling variability."
+  }
+}
